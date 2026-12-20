@@ -401,6 +401,11 @@ class ConfigManager:
             candidate.context_type = "personal"
             candidate.context_tenant = None
             candidate.context_label = None
+        workspace = user_info.get("workspace")
+        if workspace:
+            candidate.context_type = "tenant"
+            candidate.context_tenant = workspace["id"]
+            candidate.context_label = workspace["slug"]
         candidate.issuer = target.issuer
         candidate.client_id = target.client_id
         candidate.registry_api_url = target.registry_api_url

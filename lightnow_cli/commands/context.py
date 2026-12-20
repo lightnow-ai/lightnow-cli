@@ -54,6 +54,9 @@ def context(
         return
 
     if personal:
+        if (config_manager.load_config().user_info or {}).get("workspace"):
+            console.print("[red]Sign in independently to use Personal.[/red]")
+            raise typer.Exit(1)
         config_manager.set_personal_context()
         console.print("[green]Context set to Personal.[/green]")
         return
@@ -132,6 +135,10 @@ def fetch_tenants() -> list[dict[str, Any]]:
 def choose_interactively(tenants: list[dict[str, Any]]) -> None:
     """Render choices and store the selected context."""
     choices: list[tuple[str, Optional[dict[str, Any]]]] = [("Personal", None)]
+    if (config_manager.load_config().user_info or {}).get("workspace"):
+        choices.clear()
+        if not tenants:
+            raise typer.BadParameter("No organization available.")
     choices.extend((tenant_label(item), item) for item in tenants)
 
     console.print("[bold blue]Select LightNow context[/bold blue]")

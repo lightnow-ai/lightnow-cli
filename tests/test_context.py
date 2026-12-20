@@ -188,3 +188,13 @@ def test_context_api_401_uses_authentication_error() -> None:
 
     assert result.exit_code == 1
     assert "Context failed" in result.stdout
+
+
+def test_sso_session_cannot_select_personal() -> None:
+    config = Config(user_info={"workspace": {"id": "example", "slug": "example"}})
+    with patch(
+        "lightnow_cli.commands.context.config_manager.load_config", return_value=config
+    ):
+        result = CliRunner().invoke(app, ["context", "--personal"])
+    assert result.exit_code == 1
+    assert "independently" in result.output
