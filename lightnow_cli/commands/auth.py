@@ -250,6 +250,8 @@ def get_user_info(token: str) -> Optional[Dict[str, Any]]:
             "name": payload.get("name"),
             "preferred_username": payload.get("preferred_username"),
             "exp": payload.get("exp"),
+            "org_only": payload.get("org_only"),
+            "organization": payload.get("organization"),
         }
     except jwt.InvalidTokenError:
         return None
@@ -454,6 +456,43 @@ def login(
         subject = user_info.get("sub")
         if not isinstance(subject, str) or not subject.strip():
             raise AuthError("OIDC userinfo response did not include a valid subject.")
+
+        # Local hints only trigger a server check. The API decides membership.
+        hints = get_user_info(token) or {}
+        if hints.get("org_only") is True:
+            response = httpx.post(
+                connection.admin_api_url.rstrip("/") + "/sso/enrollment",
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Accept": "application/json",
+                },
+                timeout=30,
+            )
+            if response.status_code != 200:
+                raise AuthError("Could not verify organization access.")
+            membership = response.json()
+            if membership.get("status") != "member":
+                raise AuthError(
+                    "Open LightNow in your browser to check organization access."
+                )
+            slug = membership["slug"]
+            tenant_id = membership["tenantId"]
+            if (hints.get("organization") or {}).get(slug, {}).get("id") != tenant_id:
+                if not isinstance(refresh_token, str):
+                    raise AuthError("Organization access changed. Sign in again.")
+                updated = asyncio.run(
+                    refresh_access_token(
+                        connection.issuer, connection.client_id, refresh_token
+                    )
+                )
+                token = updated["access_token"]
+                refresh_token = updated.get("refresh_token", refresh_token)
+                hints = get_user_info(token) or {}
+                if (hints.get("organization") or {}).get(slug, {}).get(
+                    "id"
+                ) != tenant_id:
+                    raise AuthError("Organization access is pending. Sign in again.")
+            user_info["workspace"] = {"id": tenant_id, "slug": slug}
 
         # Store token and user info
         config_manager.commit_login(
