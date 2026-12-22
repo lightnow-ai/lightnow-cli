@@ -20,12 +20,25 @@
       "minimumReleaseAge": "14 days"
     },
     {
-      "description": "Keep the published runtime on Python 3.12 and require human review for runtime updates.",
+      "description": "Require reviewed CI toolchain updates through the qualified Python 3.15 line.",
       "matchDepNames": [
         "python"
       ],
-      "allowedVersions": "<3.13",
+      "allowedVersions": "<3.16",
       "automerge": false
+    },
+    {
+      "description": "Keep the supported Python floor as a manually maintained package contract.",
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchDepTypes": [
+        "requires-python"
+      ],
+      "matchDepNames": [
+        "python"
+      ],
+      "enabled": false
     },
     {
       "description": "Release and CI workflow changes require human review because tag-only publishing paths do not run on pull requests.",
