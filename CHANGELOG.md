@@ -4,6 +4,19 @@ All notable changes to the LightNow CLI are documented here.
 
 This project follows semantic versioning.
 
+## [1.8.0](https://github.com/lightnow-ai/lightnow-cli/compare/v1.7.1...v1.8.0) (2026-12-22)
+
+
+### Features
+
+* **auth:** select the verified organization after corporate login ([#68](https://github.com/lightnow-ai/lightnow-cli/issues/68)) ([3adfdaa](https://github.com/lightnow-ai/lightnow-cli/commit/3adfdaae16db9b5762d87a9a03bd93ccb897b6fd))
+
+
+### Bug Fixes
+
+* **deps:** update dependency allure-pytest to v2.16.2 ([#54](https://github.com/lightnow-ai/lightnow-cli/issues/54)) ([1fd8440](https://github.com/lightnow-ai/lightnow-cli/commit/1fd84404a8905027de1b93c0424fe337b15ec275))
+* **renovate:** refresh workflow branches when main advances ([#69](https://github.com/lightnow-ai/lightnow-cli/issues/69)) ([e30b7a1](https://github.com/lightnow-ai/lightnow-cli/commit/e30b7a101e01513e8b54a4249d078b92d9203a78))
+
 ## [1.7.1](https://github.com/lightnow-ai/lightnow-cli/compare/v1.7.0...v1.7.1) (2026-11-14)
 
 
